@@ -1,0 +1,6 @@
+{"v":1,"type":"hello","streamId":"bench","sampleRate":16,"unit":"counts","channels":["A0","A1"]}
+{"v":1,"type":"samples","streamId":"bench","seq":0,"firstSample":0,"channels":[[500,535,550,535,500,465,450,465],[520,500,480,500,520,500,480,500]]}
+{"v":1,"type":"samples","streamId":"bench","seq":1,"firstSample":8,"channels":[[500,535,550,535,500,465,450,465],[520,500,480,500,520,500,480,500]]}
+{"v":1,"type":"samples","streamId":"bench","seq":2,"firstSample":16,"channels":[[500,555,500,445,500,555,500,445],[530,521,500,479,470,479,500,521]]}
+{"v":1,"type":"samples","streamId":"bench","seq":3,"firstSample":24,"channels":[[500,555,500,445,500,555,500,445],[530,521,500,479,470,479,500,521]]}
+{"v":1,"type":"end","streamId":"bench","seq":4,"nextSample":32}

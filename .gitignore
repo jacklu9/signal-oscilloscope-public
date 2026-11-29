@@ -1,0 +1,17 @@
+local-data/
+node_modules/
+*.bdf
+*.edf
+*.blend
+*.mp4
+*.fcpxml
+*.zip
+*.wav
+!assets/voices/voice-a.wav
+!assets/voices/voice-b.wav
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+.venv/

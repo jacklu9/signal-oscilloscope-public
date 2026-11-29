@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "participants": [
+    {
+      "id": "test-signals",
+      "label": "Test signals",
+      "trials": [
+        {
+          "id": "two-channel",
+          "label": "Dual test wave",
+          "detail": "Synthesized · 250 Hz",
+          "generator": "two-channel"
+        },
+        {
+          "id": "pulse-train",
+          "label": "Pulse train",
+          "detail": "Synthesized · 125 Hz",
+          "generator": "pulse-train"
+        }
+      ]
+    }
+  ]
+}

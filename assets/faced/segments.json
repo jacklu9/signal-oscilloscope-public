@@ -1,0 +1,58 @@
+[
+  {
+    "participant": "sub-000",
+    "video": 3,
+    "title": "City of Life and Death",
+    "startSample": 1531850,
+    "ozChannel": 29,
+    "sha256": "92c2d01bcb4ba6b52c9401a635951fde0cc191843c17339c7b3a44b1d605a845"
+  },
+  {
+    "participant": "sub-001",
+    "video": 3,
+    "title": "City of Life and Death",
+    "startSample": 2500426,
+    "ozChannel": 29,
+    "sha256": "d2c502e26815c042755fa42bc9f395d70ab4e30639bcb56afe9ee2c52626eee2"
+  },
+  {
+    "participant": "sub-122",
+    "video": 3,
+    "title": "City of Life and Death",
+    "startSample": 2339627,
+    "ozChannel": 27,
+    "sha256": "3bdc9b927358c1e8d84369116347438c7b14eff3e3d7c9a80332ec90b4f40bca"
+  },
+  {
+    "participant": "sub-122",
+    "video": 4,
+    "title": "Trainspotting",
+    "startSample": 1927655,
+    "ozChannel": 27,
+    "sha256": "52696da9ffa236e216ddfa333625ce6ad37ee3e3954c47edde778fda8d823adb"
+  },
+  {
+    "participant": "sub-122",
+    "video": 12,
+    "title": "Gangs of New York",
+    "startSample": 2476947,
+    "ozChannel": 27,
+    "sha256": "0487f596766277815a174f9a7d4f9a66adc5e38f6fd43ba28475814829dda1c6"
+  },
+  {
+    "participant": "sub-122",
+    "video": 21,
+    "title": "The Theory of Everything",
+    "startSample": 818562,
+    "ozChannel": 27,
+    "sha256": "b5994966e4134c830db55ffecdd33c0e1058ff3f1703f7b040a887478a0f20d0"
+  },
+  {
+    "participant": "sub-122",
+    "video": 24,
+    "title": "Night at the Museum Ⅲ",
+    "startSample": 1033548,
+    "ozChannel": 27,
+    "sha256": "d74211a05b14de2e9e0a9f3751add479bee28d04c2e9f14e3a2cb8f174180215"
+  }
+]

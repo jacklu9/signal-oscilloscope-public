@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#202622"><meta name="color-scheme" content="dark">
+  <title>Signal Oscilloscope</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="console">
+  <header class="masthead">
+    <div class="identity"><i class="signal-mark" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><h1>Signal Oscilloscope</h1></div>
+    <div class="session">
+      <div class="bench-clock"><span>Uptime</span><output id="time" aria-label="Time since power on" aria-live="off">00:00.0</output></div>
+      <div class="input-status"><i class="led" id="lamp" aria-hidden="true"></i><span id="power">No input</span></div>
+      <button id="enable-sound" type="button" hidden>Enable sound</button>
+      <button id="power-toggle" type="button" aria-pressed="true" title="Toggle instrument power"><span aria-hidden="true">⏻</span> Power</button>
+    </div>
+  </header>
+
+  <section class="desk" aria-label="Signal routing and audiovisual output">
+    <section class="patch-bay" aria-label="Signal inputs">
+      <div class="input-routes" id="input-routes"></div>
+      <template id="route-template">
+        <section class="input-route">
+          <header><span class="socket" aria-hidden="true"></span><h2></h2><output class="route-state">Empty</output></header>
+          <div class="route-selectors">
+            <label>Source group<select class="source-group"><option>Loading…</option></select></label>
+            <label>Signal<select class="source-record"><option value="">Empty</option></select></label>
+          </div>
+          <p class="route-name"></p>
+          <label class="file-position"><span>File position</span><input class="route-seek" type="range" min="0" max="0" step=".01" value="0" disabled><span class="route-length">—</span></label>
+          <div class="route-actions">
+            <button class="route-live" type="button">Live input</button>
+            <button class="route-import" type="button">Import file</button>
+            <button class="route-pause" type="button" disabled>Pause</button>
+            <button class="route-unplug" type="button" disabled>Unplug</button>
+          </div>
+          <p class="route-error" role="status" hidden></p>
+        </section>
+      </template>
+    </section>
+    <div class="screens">
+      <section class="monitor art-module" aria-labelledby="art-label">
+        <div class="monitor-head"><div class="monitor-title"><span class="rect-icon" aria-hidden="true"></span><h2 id="art-label">Signal sculpture</h2></div><span id="art-format" class="technical">Live 3D</span></div>
+        <div class="projection" id="projection">
+          <div class="stage-panel" data-panel="0" hidden><canvas id="stage" width="960" height="540" aria-label="Channel 1 live signal sculpture"></canvas><span class="stage-caption"></span></div>
+          <div class="stage-panel" data-panel="1" hidden><canvas id="stage-2" width="960" height="540" aria-label="Channel 2 live signal sculpture"></canvas><span class="stage-caption"></span></div>
+          <span id="stage-message" class="stage-message">Connect a signal to begin</span>
+        </div>
+      </section>
+      <section class="monitor eeg-module" aria-labelledby="eeg-label">
+        <div class="monitor-head"><div class="monitor-title"><span class="trace-icon" aria-hidden="true">∿</span><h2 id="eeg-label">Electrical signal</h2></div><span class="technical">Shared sweep</span></div>
+        <div class="eeg-screen">
+          <div class="signal-meta"><span id="sample-rate">— Hz</span><span id="span-label">— s / screen</span></div>
+          <div class="chart-body"><canvas id="eeg" width="640" height="420" aria-label="Raw electrical signal from each connected source over time"></canvas><span id="scope-empty">Waiting for a signal</span></div>
+          <div id="window-status" hidden><progress id="window-fill" max="1" value="0" aria-label="First signal window progress"></progress><output id="window-progress"></output></div>
+        </div>
+      </section>
+    </div>
+    <section class="instrument" aria-label="Oscilloscope controls">
+      <div class="probe-pair" id="probe-settings" aria-label="Channel scales and vertical offsets"></div>
+      <div class="control-unit sweep-control">
+        <header><h3>Sweep</h3><button type="button" id="scope-freeze" aria-pressed="false" disabled>Freeze</button></header>
+        <label class="setting-line"><span>View</span><select id="channel" disabled><option>—</option></select></label>
+        <label class="setting-line"><span>Time/div</span><select id="timebase" disabled><option value=".025">25 ms/div</option><option value=".05">50 ms/div</option><option value=".1">100 ms/div</option><option value=".25" selected>250 ms/div</option><option value=".5">500 ms/div</option><option value="1">1 s/div</option></select></label>
+      </div>
+      <div class="control-unit trigger-control">
+        <header><h3>Trigger</h3><button type="button" id="scope-reset" disabled>Reset view</button></header>
+        <label class="setting-line"><span>Edge</span><select id="trigger-mode" disabled><option value="free">Free run</option><option value="rising">Rising ↑</option><option value="falling">Falling ↓</option></select></label>
+        <div class="level-pair"><label class="setting-line"><span>Source</span><select id="trigger-channel" aria-label="Trigger source channel" disabled><option>—</option></select></label><label class="setting-line"><span>Level</span><input type="number" id="trigger-level" aria-label="Trigger level" step="any" disabled><small id="trigger-unit"></small></label></div>
+      </div>
+    </section>
+    <div class="transport">
+      <div class="play-keys">
+        <button type="button" class="play" id="play" disabled><i aria-hidden="true"></i><span>Play all</span></button>
+      </div>
+      <div class="output-mix">
+        <label for="stereo-separation">Stereo separation</label>
+        <div class="mix-range"><input id="stereo-separation" type="range" min="0" max="100" step="1" value="0" aria-describedby="stereo-value"><div class="mix-stops" aria-hidden="true"><span>Mix</span><span>Split L / R</span></div></div>
+        <output id="stereo-value" for="stereo-separation">Centered mix</output>
+      </div>
+    </div>
+    <p id="fault" role="status" hidden></p>
+  </section>
+
+  <details class="backstage" id="backstage">
+    <summary><span class="summary-label"><i class="patch-icon" aria-hidden="true"></i>Signal workbench</span><span class="summary-state"><span class="summary-closed">Open</span><span class="summary-open">Close</span><i></i></span></summary>
+    <section class="patch-panel" aria-label="Signal-to-output routing">
+      <div class="rack-strip"><label class="inspect-label">Inspect <select id="inspect-source" aria-label="Inspect input channel"><option value="0">CH 1</option><option value="1">CH 2</option></select></label><p id="reference-mode"></p><output id="rack-time">00:00.0</output></div>
+      <nav class="rack-nav" aria-label="Workbench sections"><button type="button" data-rack="rack-in">Input</button><button type="button" data-rack="rack-rep">Representation</button><button type="button" data-rack="rack-out">Output</button></nav>
+      <div class="patch-scroll" tabindex="0" aria-label="Signal chain; scroll horizontally">
+        <div class="patch-board" id="board">
+          <canvas id="cables" aria-hidden="true"></canvas>
+          <section class="rack source-rack" aria-labelledby="rack-in"><h3 id="rack-in">Input</h3>
+            <article class="node ochre" id="raw-node"><h4>Raw samples</h4><p id="raw-description">Awaiting samples</p><div id="raw-values" class="readouts"></div><i class="jack out" id="out-raw"></i></article>
+            <article class="node mint" id="de-node"><h4>Five-band DE</h4><p id="de-source">One-second windows</p><div class="spectrum" id="de-bands"></div><i class="jack out" id="out-de"></i></article>
+            <article class="node violet" id="story-node"><h4>Story representation</h4><p id="story-source">Qwen3-4B · first principal component</p><output id="story-value" class="readout"></output><i class="jack out" id="out-story"></i></article>
+          </section>
+          <section class="rack process-rack" aria-labelledby="rack-rep"><h3 id="rack-rep">Representation</h3>
+            <article class="node ochre"><i class="jack in" id="in-raw"></i><h4>Fast motion</h4><p>100 ms differences · 0.96 s contour</p><div class="parameter"><div class="rail"><b id="texture-bar"></b></div><output id="texture-val">—</output></div><i class="jack out" id="out-texture"></i></article>
+            <article class="node mint"><i class="jack in" id="in-de"></i><h4>Dictionary mixtures</h4><p id="encoder-source">32 coefficients · 32 × 128 dictionary</p><canvas id="atoms" width="400" height="50" aria-label="32 signed dictionary coefficients"></canvas><div class="groups" id="groups"></div><i class="jack out" id="out-groups"></i><i class="jack below" id="out-travel"></i></article>
+            <article class="node violet"><i class="jack in" id="in-story"></i><i class="jack above mint" id="in-travel"></i><h4>Spatial opening</h4><p id="v-condition">Story condition and cumulative movement</p><div class="parameter"><div class="rail"><b id="open-bar"></b></div><output id="open-val">—</output></div><i class="jack out" id="out-opening"></i></article>
+          </section>
+          <section class="rack output-rack" aria-labelledby="rack-out"><h3 id="rack-out">Output</h3>
+            <article class="node blue"><i class="jack in ochre p1" id="in-mix-t"></i><i class="jack in mint p2" id="in-mix-g"></i><i class="jack in violet p3" id="in-mix-v"></i>
+              <h4>Sound field</h4><p>Voice gain / pan / low-pass cutoff</p><div class="voices" id="voices"></div><div class="room-return"><span>Space return</span><b id="room-time">—</b></div><details class="patch-note"><summary>Voice routing</summary><p id="voice-note">Inspect this input’s harmony, tone and space controls.</p></details></article>
+            <article class="node peach"><i class="jack in ochre p1" id="in-scene-t"></i><i class="jack in mint p2" id="in-scene-g"></i><i class="jack in violet p3" id="in-scene-v"></i>
+              <h4>Live geometry</h4><p id="scene-caption">Fold, depth and colour of translucent layers</p><div id="pigment-values" class="pigment-values"></div><dl class="scene-routes" id="scene-routes"></dl><details class="patch-note"><summary>Surface movement</summary><p id="scene-note">The latest 0.96 seconds of signal displace the surface edges. Band features and dictionary weights change folds, colour and spacing. Depth determines which layer is visible.</p><p id="camera-note">The camera follows cumulative movement in the dictionary representation.</p></details></article>
+          </section>
+        </div>
+      </div>
+      <p class="rack-foot"><a href="./docs/method.md" target="_blank" rel="noopener">Mapping reference ↗</a> · <span id="method-note">Archived trials use verified full-channel encoder outputs. The mixtures are artistic controls.</span></p>
+    </section>
+  </details>
+</main>
+
+<dialog id="import-dialog" aria-labelledby="import-title">
+  <form method="dialog"><h2 id="import-title">Import signal</h2><button aria-label="Close">×</button></form>
+  <p>Choose a raw waveform JSON, a matching waveform and DE pair, or a combined record. A raw-only input uses online band estimates.</p>
+  <input id="import-file" type="file" multiple accept=".json,.csv,application/json,text/csv" aria-label="Choose waveform and optional DE files">
+  <div id="manual-pair" hidden><label><input id="pair-check" type="checkbox"> These files cover the same participant, trial and segment.</label><button type="button" id="confirm-pair" disabled>Confirm and connect</button></div>
+  <p id="import-status" role="status"></p>
+  <details><summary>File format</summary><p>Waveform JSON contains sampleRate, startTime, unit and channels (name, values). DE contains featureNames and one frame (t, values) per second. CSV accepts t,delta,theta,alpha,beta,gamma. Both records must have the same start time and duration.</p><p>Use matching recordId or participantId and trialId fields. A combined file may contain {"raw": …, "signal": …}. Files stay on this device.</p></details>
+</dialog>
+<dialog id="live-dialog" aria-labelledby="live-title">
+  <form method="dialog"><h2 id="live-title">Live input</h2><button aria-label="Close">×</button></form>
+  <fieldset><legend>Local acquisition</legend>
+    <label>Sample rate (Hz)<input id="live-rate" type="number" min="1" max="50000" value="1000"></label>
+    <label>Signal unit<input id="live-unit" value="µV" maxlength="14"></label>
+    <label>Sensor channels in acquisition order<input id="live-names" value="Oz, Cz"></label>
+    <label>Local acquisition URL (SSE / WebSocket)<input id="live-url" placeholder="http://127.0.0.1:8765/stream"></label>
+    <button type="button" id="live-connect">Connect</button>
+    <a href="./docs/inputs.md" target="_blank" rel="noopener">Muse and live inputs ↗</a>
+    <a href="./docs/hardware.md" target="_blank" rel="noopener">Arduino / STM32 wiring ↗</a>
+  </fieldset>
+  <details><summary>Packet format</summary><p>A sensor.v1 device sends hello (sample rate, unit and channel names), then samples and end. Legacy devices use the settings above and send equally sized arrays, e.g. <code>{"channels":[[1,2],[3,4]]}</code> with an optional five-band DE array <code>de</code> (δ, θ, α, β, γ). Leave the URL blank to receive local <code>eeg-frame</code>  events. For two event inputs, send <code>detail: {slot: 1, packet}</code> or <code>{slot: 2, packet}</code>.</p></details>
+  <p id="live-status" role="status"></p>
+</dialog>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>

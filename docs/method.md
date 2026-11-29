@@ -1,0 +1,65 @@
+# How the signal becomes a performance
+
+A source produces an electrical trace, a moving set of translucent surfaces and a musical part. The two source slots process independently. Selecting a participant and stimulus ID opens that recording. Once a stream is connected, the expressive decoder reads the samples, band values and dictionary mixture. It has no input for a file name, trial ID, stimulus label, self-rating or story projection.
+
+Grace Leslie's work uses bodily activity as performance material for experiences that can be difficult to share verbally. Here, the raw trace and its artistic reading are shown together. [Vessels](https://vimeo.com/210309149) · [Science Friday interview](https://www.sciencefriday.com/videos/music-brain-body/)
+
+## Trace the mapping
+
+| Source | Calculation | Intermediate quantity | What changes |
+|---|---|---|---|
+| Selected physical electrode within a slot | Plot sample index / sampling rate against the original measurement | Signed, unit-bearing trace | Waveform height and edge trigger. Scale and offset are independent per slot. CH 1 uses a white solid trace and CH 2 a grey dashed trace. |
+| Recent raw waveform | Mean each of 32 trailing 30 ms intervals, subtract the local mean, compress with tanh and interpolate 12 edge points | Two signed contours covering 0.96 s | The two leading veils rise and dip along different edges. Defaults prefer Oz/Cz; other sources use available channels. |
+| First two available channels | Approximately 1 ms differences, pooled 100 ms trailing RMS, 20 ms updates, causal smoothing | Fast texture and its trailing one-second mean M | Short-term attack and spectral detail, sustained pressure and surface density. Voltage data use the reference range 1.6269–2.1932 µV and 0.33 smoothing; uncalibrated counts use a relative scale. |
+| One-second bands and full-channel archive or proxy | Retrieve or estimate 32 coefficients, multiply by a 32×128 dictionary, read nine coordinates | Three normalized triples for voices, timbre and space | Component balance, brightness, note articulation, foreground depth and spatial placement. Several components act together. |
+| Available bands, α/γ contrast, short-term motion and dictionary concentration | Fixed continuous mapping described below | Nine expressive weights, intensity and band coverage | Each weight feeds both a musical part and a pigment. The same mixture changes interval content, attack and register as well as saturation, translucency and illumination. |
+| Archive's fixed story projection and movement across successive dictionary windows | Accumulate the path length of the nine dictionary shares | Spatial opening | Layer spacing and lateral camera travel. The musical palette is independent of the story condition. |
+
+## Research representation and provenance
+
+All seven FACED excerpts support raw-sample replay. Three existing local archives (sub-122, stimuli 03, 04 and 21) additionally supply Oz/Cz at 1,000 Hz, the exported five-band DE at one-second intervals, and archived outputs of the separately run full-channel EEG encoder. The DE-only Transformer (fold 0, seed 17, three layers, four heads) was trained on **five band tokens × 30 scalp electrodes** in the original order. Its preprocessing used 250 Hz and nonoverlapping one-second windows. Training normalization precedes the encoder. The 32 signed coefficients per window were computed offline using the historical pipeline, which included whole-trial preprocessing. During replay, waveform and feature fingerprints are verified and a coefficient row is released only when its matching samples and DE have arrived. [FACED dataset](https://doi.org/10.1038/s41597-023-02650-w) · [Emotion Dictionary Learning With Modality Attentions](https://doi.org/10.1109/TAFFC.2023.3334520)
+
+New sources can supply their own five-band DE. With raw samples alone, the processor subtracts the one-second channel mean, applies a Hann window and integrates the one-sided periodogram between **1, 4, 8, 14, 30 and 47 Hz**. It uses Gaussian differential entropy `0.5 ln(2πe × band variance)` and takes the median across channels. Voltage units are converted to µV. Counts and other arbitrary units use relative power. Bands whose upper edge exceeds Nyquist are marked unavailable and filled with a reference centre only for interpolation. With no usable band, the scope continues displaying samples and the expressive palette stays neutral. [Stream processor](../src/stream-input.js)
+
+For the portable proxy, the 30 reference windows are ordered by α−γ difference and pooled three at a time. Each of the ten centres contains the average five-band input and its average 32-dimensional archived response. Five-band distances use the fixed DE scales. Inverse-fourth-power interpolation yields proxy coefficients for a new input; a centre match returns that centre directly. This single-reference calibration has limited external coverage. To rebuild it from the locally held reference archive, run the following. [Calibration builder](../tools/build-calibration.mjs)
+
+```sh
+node tools/build-calibration.mjs local-data/sub-122/inspiration/profile.json /tmp/scope-calibration.js
+cmp /tmp/scope-calibration.js src/calibration.js
+```
+
+Both paths multiply their coefficients by the existing dictionary. In the 128-dimensional result, the coordinates [120,17,118], [52,85,99] and [124,32,55] are centred, scaled and passed through separate softmaxes at temperature 1.05. Coordinate selection and assignment to voices, timbre and space are authored readouts. The historical six-participant KL scores were 0.34011 for the same-film training-participant mean, 0.38465 for DE-only and 0.37243 for the two-view dictionary. Lower values indicate closer agreement with ratings; both dictionary models performed worse than the baseline. The instrument uses these representations as artistic controls. Personal moment-by-moment emotion recognition remains unvalidated. [Dictionary decoder](../src/dictionary.js)
+
+## Expressive score
+
+The score has a common D centre. Its nine parts have different registers, intervals, onsets and colours. The decoder continuously blends them. The strongest part gives the workbench's harmony name; the other weights remain active. The names in this table describe the composer's expressive intentions.
+
+| Performance colour | Audible cue | Base pigment |
+|---|---|---|
+| Joy | Plucked ascending D-major figures; a clear major third and ringing sixth | Golden yellow |
+| Inspiration | Sustained vowel A climbs through a major sixth and ninth | Apricot |
+| Amusement | Syncopated, upper-register pentatonic bell notes and rests | Coral pink |
+| Tenderness | Soft vowel B rocks between major intervals with a slow attack | Rose |
+| Neutral | Widely spaced open fifths | Slate |
+| Anger | Low reed, repeated accents and a Phrygian lowered second | Vermilion |
+| Fear | High bell, alternating semitones, rests and tremolo | Violet |
+| Disgust | Dark vowel B, descending chromatic notes and a slight downward bend | Green |
+| Sadness | Vowel A descends through a minor phrase with a gentler onset | Blue |
+
+**Perceptual basis.** In controlled listening experiments, changing mode, tempo, register, dynamics, articulation and timbre affected the character listeners heard. We use several cues at once so that a bright passage can be heard as buoyant even with the screen out of sight. A separate experiment using short musical excerpts found that happiness and sadness were easier to identify than several other expressions, with substantial variation between excerpts. The fear and disgust parts here are distinguishable score materials whose interpretation still calls for listener testing. [Eerola, Friberg & Bresin, 2013](https://doi.org/10.3389/fpsyg.2013.00487) · [Mohn, Argstatter & Wilker, 2011](https://doi.org/10.1177/0305735610378183)
+
+Palmer and colleagues found associations between faster major-mode orchestral excerpts and lighter, more saturated, yellower colour choices in the two populations they studied. That informed the warm palette. The exact pigments, EEG-to-score transfer functions and meanings assigned to dictionary coordinates are artistic choices. These studies examined perceptual responses to music; they do not establish which emotion produced an EEG trace. [Palmer et al., 2013](https://doi.org/10.1073/pnas.1212562110)
+
+### How to reproduce a moment
+
+1. **Calculate feature coverage.** R is the fraction of the five frequency bands available after the first complete window. Coverage describes the input information available to the mapper. The instrument does not assign a classification confidence.
+2. **Read signal movement.** F is one minus the mean normalized entropy of the three dictionary triples. Let T be tanh((DEγ−DEα)/0.75) when both bands are present, otherwise zero. Drive is `0.74M + 0.26(0.5 + 0.5T)`. Its distance from the midpoint, E = |2 × drive − 1|, and F control how far the output departs from the warm region. High drive favours pressure; low drive favours withdrawal. The pressure split uses the spatial triple to distribute low attacks and treble tension. The withdrawal split uses the timbre triple to distribute a chromatic descent and a minor cadence. Voice, space and motion divide the warm share among its four parts. Incomplete band coverage transfers weight to neutral. Flat measured input can yield silence.
+3. **Calculate intensity separately.** The normalized intensity is `clip((0.53M + 0.29F + 0.18E) × (0.30 + 0.70R), 0, 1)`, with silence handled separately. Increasing gain on the scope or receiving more seconds of an unchanged recording does not increase this control. The workbench shows the nine mixture weights, intensity and available-band coverage separately. [Score constants and transfer functions](../src/expression.js)
+4. **Play the score.** Each input’s sample cursor selects note and envelope position, including rests. Mixture weights set the part gains. Intensity adjusts velocity and attack, voice and timbre shares colour the filters, and space shares control the internal pan and delay sends. A shared low D/A part grounds the harmony. Two CC0 vowels and procedural plucked, reed, bell and bass waveforms feed five mixer strips. The delays are 139, 211 and 347 ms. Within each input, the mixer combines every voice and delay return into one mono feed before placing it in the output. For a separation setting of s between 0 and 1, equal-power pan is −s for CH 1 and +s for CH 2. Both feeds start at centre and reach opposite speakers at full separation. Gain per input is 1 when playing solo and 0.5 when both are active. This output control and the scope’s vertical position controls leave the measured features and score weights intact. [Audio graph and exact equations](../src/live-sound.js) · [CC0 source credits](../assets/voices/CREDITS.md)
+5. **Shade the geometry.** Mix the same nine pigment swatches in linear RGB. Add up to 7° of warmth to the shared hue. Apply layer offsets [0°, −16°, +15°, −35°] scaled by (0.40 + 0.60 × warmth), plus small terms from space weights, smoothed band tilt and the edge contours. This keeps the colours closer together under pressure and lets them spread out in the warm region. Saturation, layer coverage and background illumination respond to the signal. Geometry uses nine history samples 0.25 s apart, weighted [1,2,3,4,5,4,3,2,1]/25. The leading layers move in opposite depth directions. The signed edge contours, folds, shear and occlusion come from live geometry. Two active inputs project into the same full-size viewport. Each sculpture retains its sample-driven camera, geometry and pigments. The display scales each rendered RGB channel by 0.82 and combines the two values with screen blending, 1 − (1 − a)(1 − b). Dark areas reveal the other input and overlaps mix their colours. A single active source uses its original brightness. Probe scaling changes only the trace display. [Layer colours and density](../src/field.js) · [Geometry and camera](../src/veils.js) · [Renderer](../src/stage.js)
+
+## Story condition
+
+The archived language experiment took the layer-35 final-token Qwen3-4B representation of each of nine stories, centred the nine class vectors and projected onto the first PCA axis with the original sign convention. Dividing by the largest absolute projection gives −1.000 for the inspiration story, +0.45047 for disgust and +0.33817 for anger. The corresponding recording uses that category's **story coordinate as a fixed artistic condition**. A new source defaults to V=0. The archived branch reported 23.76% variance explained by PC1 and 0.33869 SST-2 AUC.
+
+Let L be the accumulated Euclidean distance between successive completed windows across the nine dictionary shares. With p=L/(L+s), spatial opening is 0.5 + V × (0.64p−0.32). The fixed scale s is 16 for frozen records and about 16.9033 for the proxy. A 350 ms visual transition follows each new feature window. The tissue-like surfaces, harmonic balance and calibrated mixture can all be inspected during playback. [Portable instrument interface](../src/instrument.js)

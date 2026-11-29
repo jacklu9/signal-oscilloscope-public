@@ -1,0 +1,19 @@
+{
+  "name": "signal-oscilloscope",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/instrument.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:browser": "node tools/check-ui.mjs",
+    "start": "python3 tools/serve.py",
+    "map": "node tools/map.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1"
+  }
+}
